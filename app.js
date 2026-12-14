@@ -3,11 +3,11 @@ const express = require('express')
 const mongoose = require('mongoose')
 const dotenv = require('dotenv')
 const morgan = require('morgan')
-const exphbs = require('express-handlebars')
+const { engine } = require('express-handlebars')
 const methodOverride = require('method-override')
 const passport = require('passport')
 const session = require('express-session')
-const MongoStore = require('connect-mongo')(session)
+const { MongoStore } = require('connect-mongo')
 const connectDB = require('./config/db')
 
 
@@ -56,7 +56,7 @@ const {formatDate,truncate,stripTags, editIcon,select} = require('./helpers/hbs'
 
 //Handlebars
 
-app.engine('.hbs',exphbs({
+app.engine('.hbs',engine({
     helpers:{
         formatDate,
         stripTags,
@@ -72,7 +72,7 @@ app.use(session({
     secret:'keyboard cat',
     resave:false,
     saveUninitialized:false,
-    store:new MongoStore({mongooseConnection: mongoose.connection})
+    store: MongoStore.create({ clientPromise: mongoose.connection.asPromise().then(conn => conn.getClient()) })
 }))
 
 //Passport middlerware
